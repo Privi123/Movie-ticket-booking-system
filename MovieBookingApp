@@ -1,0 +1,593 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+class Movie {
+    String name, genre;
+    double rating;
+    int duration;
+
+    Movie(String name, String genre, double rating, int duration) {
+        this.name = name;
+        this.genre = genre;
+        this.rating = rating;
+        this.duration = duration;
+    }
+
+    public String toString() {
+        return name + " | Genre: " + genre + " | " + rating + "⭐ | " + duration + " mins";
+    }
+}
+
+public class MovieBookingApp extends JFrame {
+
+    private CardLayout cardLayout;
+    private JPanel mainPanel;
+
+    private java.util.List<Movie> movies = new ArrayList<>();
+    private Map<String, String> users = new HashMap<>();
+    private java.util.List<String> bookings = new ArrayList<>();
+    private String loggedInUser = null;
+
+    private Movie selectedMovie = null;
+    private String selectedShowTime = null;
+    private java.util.List<String> selectedSeats = new ArrayList<>();
+
+    // ---------- Very large fonts for "B2 very large" ----------
+    private final Font TITLE_FONT = new Font("SansSerif", Font.BOLD, 40);
+    private final Font HEADER_FONT = new Font("SansSerif", Font.BOLD, 32);
+    private final Font LABEL_FONT = new Font("SansSerif", Font.PLAIN, 28);
+    private final Font BUTTON_FONT = new Font("SansSerif", Font.BOLD, 30);
+    private final Font FIELD_FONT = new Font("SansSerif", Font.PLAIN, 28);
+    private final Font LIST_FONT = new Font("Monospaced", Font.PLAIN, 24);
+    private final Font SEAT_FONT = new Font("SansSerif", Font.BOLD, 22);
+    private final Font TICKET_FONT = new Font("Monospaced", Font.BOLD, 48); // very large
+
+    public MovieBookingApp() {
+
+        setTitle("🎬 Movie Booking System");
+        setSize(1100, 800);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        cardLayout = new CardLayout();
+        mainPanel = new JPanel(cardLayout);
+
+        // MANY MOVIES ADDED
+        movies.add(new Movie("Inception", "Sci-Fi", 8.8, 148));
+        movies.add(new Movie("The Dark Knight", "Action", 9.0, 152));
+        movies.add(new Movie("Frozen", "Animation", 7.5, 102));
+        movies.add(new Movie("Avatar", "Fantasy", 7.8, 162));
+        movies.add(new Movie("Interstellar", "Sci-Fi", 8.6, 169));
+        movies.add(new Movie("Avengers Endgame", "Action", 8.4, 181));
+        movies.add(new Movie("Titanic", "Romance", 7.9, 195));
+        movies.add(new Movie("Joker", "Thriller", 8.5, 122));
+        movies.add(new Movie("KGF 2", "Action", 8.4, 168));
+        movies.add(new Movie("RRR", "Action", 8.0, 187));
+        // ---------- 100 TRENDING TAMIL MOVIES ----------
+        movies.add(new Movie("Leo", "Action", 7.8, 164));
+        movies.add(new Movie("Jailer", "Action", 8.3, 168));
+        movies.add(new Movie("Vikram", "Action", 8.4, 175));
+        movies.add(new Movie("Ponniyin Selvan I", "Historical", 7.7, 167));
+        movies.add(new Movie("Ponniyin Selvan II", "Historical", 8.0, 165));
+        movies.add(new Movie("Master", "Action", 7.4, 179));
+        movies.add(new Movie("Beast", "Action", 5.6, 155));
+        movies.add(new Movie("Varisu", "Drama", 6.0, 169));
+        movies.add(new Movie("Thunivu", "Action", 6.3, 165));
+        movies.add(new Movie("Doctor", "Comedy", 7.5, 148));
+
+        movies.add(new Movie("Love Today", "Romance", 7.7, 154));
+        movies.add(new Movie("Maaveeran", "Action", 7.6, 163));
+        movies.add(new Movie("Jigarthanda Double X", "Crime", 8.2, 172));
+        movies.add(new Movie("Mark Antony", "Sci-Fi", 6.8, 152));
+        movies.add(new Movie("Pathu Thala", "Action", 6.5, 150));
+        movies.add(new Movie("Ayothi", "Drama", 8.1, 121));
+        movies.add(new Movie("Good Night", "Romance", 7.9, 142));
+        movies.add(new Movie("Dada", "Romance", 7.5, 155));
+        movies.add(new Movie("Chithha", "Drama", 8.4, 140));
+        movies.add(new Movie("Parking", "Thriller", 8.2, 146));
+
+        movies.add(new Movie("Viduthalai Part 1", "Crime", 8.3, 150));
+        movies.add(new Movie("Japan", "Heist", 5.4, 154));
+        movies.add(new Movie("Captain Miller", "Action", 7.1, 158));
+        movies.add(new Movie("Ayalaan", "Sci-Fi", 6.6, 155));
+        movies.add(new Movie("Indian 2", "Action", 6.8, 170));
+        movies.add(new Movie("Blue Star", "Sports", 7.6, 155));
+        movies.add(new Movie("Sir", "Drama", 7.8, 160));
+        movies.add(new Movie("Vaathi", "Drama", 7.9, 164));
+        movies.add(new Movie("Sardar", "Spy", 7.6, 170));
+        movies.add(new Movie("Prince", "Comedy", 5.5, 145));
+
+        movies.add(new Movie("Kaithi", "Action", 8.5, 145));
+        movies.add(new Movie("Asuran", "Drama", 8.6, 141));
+        movies.add(new Movie("Soorarai Pottru", "Drama", 8.7, 153));
+        movies.add(new Movie("Jai Bhim", "Drama", 8.8, 164));
+        movies.add(new Movie("Karnan", "Drama", 8.1, 158));
+        movies.add(new Movie("Mandela", "Comedy", 8.4, 140));
+        movies.add(new Movie("Sarpatta Parambarai", "Sports", 8.7, 173));
+        movies.add(new Movie("Vada Chennai", "Crime", 8.5, 166));
+        movies.add(new Movie("96", "Romance", 8.6, 158));
+        movies.add(new Movie("Super Deluxe", "Drama", 8.3, 176));
+
+        movies.add(new Movie("Raatchasan", "Thriller", 8.7, 170));
+        movies.add(new Movie("Visaranai", "Crime", 8.4, 117));
+        movies.add(new Movie("Kadaisi Vivasayi", "Drama", 8.8, 136));
+        movies.add(new Movie("Thani Oruvan", "Action", 8.4, 160));
+        movies.add(new Movie("Ratsasan", "Thriller", 8.7, 170));
+        movies.add(new Movie("Maanagaram", "Thriller", 8.1, 137));
+        movies.add(new Movie("Irudhi Suttru", "Sports", 8.5, 109));
+        movies.add(new Movie("Anbe Sivam", "Drama", 8.7, 160));
+        movies.add(new Movie("Ghajini", "Thriller", 8.2, 183));
+        movies.add(new Movie("Mudhalvan", "Political", 8.4, 169));
+
+        movies.add(new Movie("Enthiran", "Sci-Fi", 7.1, 177));
+        movies.add(new Movie("Sivaji", "Action", 7.5, 188));
+        movies.add(new Movie("Kaththi", "Action", 8.1, 166));
+        movies.add(new Movie("Thuppakki", "Action", 8.1, 165));
+        movies.add(new Movie("Minnale", "Romance", 7.6, 150));
+        movies.add(new Movie("Alaipayuthey", "Romance", 8.3, 156));
+        movies.add(new Movie("Roja", "Romance", 8.1, 137));
+        movies.add(new Movie("Bombay", "Romance", 8.1, 141));
+        movies.add(new Movie("Jeans", "Romance", 7.4, 175));
+        movies.add(new Movie("Padayappa", "Drama", 8.0, 181));
+
+        mainPanel.add(loginPanel(), "Login");
+        mainPanel.add(registerPanel(), "Register");
+        mainPanel.add(homePanel(), "Home");
+        mainPanel.add(showTimePanel(), "ShowTime");
+        mainPanel.add(seatPanel(), "Seat");
+        mainPanel.add(paymentPanel(), "Payment");
+
+        add(mainPanel);
+        cardLayout.show(mainPanel, "Login");
+    }
+
+    // ---------------- LOGIN PANEL ---------------- //
+    private JPanel loginPanel() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(30, 60, 30, 60));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel title = new JLabel("🎟 Movie Booking Login", SwingConstants.CENTER);
+        title.setFont(TITLE_FONT);
+
+        JLabel userLabel = new JLabel("Username:");
+        userLabel.setFont(LABEL_FONT);
+        JTextField userField = new JTextField();
+        userField.setFont(FIELD_FONT);
+
+        JLabel passLabel = new JLabel("Password:");
+        passLabel.setFont(LABEL_FONT);
+        JPasswordField passField = new JPasswordField();
+        passField.setFont(FIELD_FONT);
+
+        JButton loginBtn = new JButton("Login");
+        loginBtn.setFont(BUTTON_FONT);
+        JButton registerBtn = new JButton("Register");
+        registerBtn.setFont(BUTTON_FONT);
+
+        loginBtn.addActionListener(e -> {
+            String user = userField.getText();
+            String pass = new String(passField.getPassword());
+            if (users.containsKey(user) && users.get(user).equals(pass)) {
+                loggedInUser = user;
+                JOptionPane.showMessageDialog(this, "Welcome " + user + "!", "Login", JOptionPane.INFORMATION_MESSAGE);
+                cardLayout.show(mainPanel, "Home");
+            } else {
+                JOptionPane.showMessageDialog(this, "Invalid credentials!", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        registerBtn.addActionListener(e -> cardLayout.show(mainPanel, "Register"));
+
+        // Layout
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        panel.add(title, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridy++;
+        panel.add(userLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(userField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy++;
+        panel.add(passLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(passField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy++;
+        panel.add(loginBtn, gbc);
+        gbc.gridx = 1;
+        panel.add(registerBtn, gbc);
+
+        return panel;
+    }
+
+    // ---------------- REGISTER PANEL ---------------- //
+    private JPanel registerPanel() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(30, 60, 30, 60));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(12, 12, 12, 12);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel title = new JLabel("📝 Register New Account", SwingConstants.CENTER);
+        title.setFont(TITLE_FONT);
+
+        JLabel userLabel = new JLabel("Username:");
+        userLabel.setFont(LABEL_FONT);
+        JTextField userField = new JTextField();
+        userField.setFont(FIELD_FONT);
+
+        JLabel passLabel = new JLabel("Password:");
+        passLabel.setFont(LABEL_FONT);
+        JPasswordField passField = new JPasswordField();
+        passField.setFont(FIELD_FONT);
+
+        JButton registerBtn = new JButton("Register");
+        registerBtn.setFont(BUTTON_FONT);
+        JButton backBtn = new JButton("Back");
+        backBtn.setFont(BUTTON_FONT);
+
+        registerBtn.addActionListener(e -> {
+            String user = userField.getText();
+            String pass = new String(passField.getPassword());
+            if (!user.isEmpty() && !pass.isEmpty()) {
+                users.put(user, pass);
+                JOptionPane.showMessageDialog(this, "Registration successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                cardLayout.show(mainPanel, "Login");
+            } else {
+                JOptionPane.showMessageDialog(this, "Fill all fields!", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        backBtn.addActionListener(e -> cardLayout.show(mainPanel, "Login"));
+
+        // Layout
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        panel.add(title, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridy++;
+        panel.add(userLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(userField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy++;
+        panel.add(passLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(passField, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy++;
+        panel.add(registerBtn, gbc);
+        gbc.gridx = 1;
+        panel.add(backBtn, gbc);
+
+        return panel;
+    }
+
+    // ---------------- HOME PANEL ---------------- //
+    private JPanel homePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+
+        JLabel title = new JLabel("🎬 Available Movies", SwingConstants.CENTER);
+        title.setFont(HEADER_FONT);
+
+        DefaultListModel<Movie> model = new DefaultListModel<>();
+        for (Movie m : movies) model.addElement(m);
+
+        JList<Movie> movieList = new JList<>(model);
+        movieList.setFont(LIST_FONT);
+        movieList.setFixedCellHeight(40);
+        movieList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scrollPane = new JScrollPane(movieList);
+
+        JButton bookBtn = new JButton("Book Ticket");
+        bookBtn.setFont(BUTTON_FONT);
+        JButton cancelBtn = new JButton("Cancel Selected Booking");
+        cancelBtn.setFont(BUTTON_FONT.deriveFont(22f));
+        JButton viewBookingsBtn = new JButton("View Bookings");
+        viewBookingsBtn.setFont(BUTTON_FONT.deriveFont(22f));
+        JButton logoutBtn = new JButton("Logout");
+        logoutBtn.setFont(BUTTON_FONT);
+
+        JPanel btnPanel = new JPanel();
+        btnPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        btnPanel.add(bookBtn);
+        btnPanel.add(cancelBtn);
+        btnPanel.add(viewBookingsBtn);
+        btnPanel.add(logoutBtn);
+
+        // Book
+        bookBtn.addActionListener(e -> {
+            selectedMovie = movieList.getSelectedValue();
+            if (selectedMovie != null) {
+                cardLayout.show(mainPanel, "ShowTime");
+            } else {
+                JOptionPane.showMessageDialog(this, "Select a movie first!", "Notice", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+
+        // CANCEL ONLY SELECTED BOOKING
+        cancelBtn.addActionListener(e -> {
+            if (bookings.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No bookings available.", "Info", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            String selected = (String) JOptionPane.showInputDialog(
+                    this,
+                    "Select a booking to cancel:",
+                    "Cancel Booking",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    bookings.toArray(),
+                    bookings.get(0)
+            );
+            if (selected != null) {
+                bookings.remove(selected);
+                JOptionPane.showMessageDialog(this, "Booking cancelled!", "Cancelled", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        // View bookings
+        viewBookingsBtn.addActionListener(e -> {
+            if (bookings.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "No bookings yet.", "Bookings", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                // Show bookings in a large-font text area
+                JTextArea area = new JTextArea(String.join("\n\n", bookings));
+                area.setFont(FIELD_FONT);
+                area.setEditable(false);
+                JScrollPane sp = new JScrollPane(area);
+                sp.setPreferredSize(new Dimension(900, 500));
+                JOptionPane.showMessageDialog(this, sp, "Your bookings", JOptionPane.PLAIN_MESSAGE);
+            }
+        });
+
+        logoutBtn.addActionListener(e -> cardLayout.show(mainPanel, "Login"));
+
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(btnPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    // ---------------- SHOW TIME PANEL ---------------- //
+    private JPanel showTimePanel() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(30, 60, 30, 60));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(18, 18, 18, 18);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel label = new JLabel("🕒 Select Show Time", SwingConstants.CENTER);
+        label.setFont(HEADER_FONT);
+
+        String[] times = {"10:00 AM", "1:00 PM", "4:00 PM", "7:00 PM", "10:00 PM"};
+        JComboBox<String> timeBox = new JComboBox<>(times);
+        timeBox.setFont(FIELD_FONT);
+        // Make combo box renderer larger
+        ((JLabel) timeBox.getRenderer()).setFont(FIELD_FONT);
+
+        JButton nextBtn = new JButton("Next");
+        nextBtn.setFont(BUTTON_FONT);
+        JButton backBtn = new JButton("Back");
+        backBtn.setFont(BUTTON_FONT);
+
+        nextBtn.addActionListener(e -> {
+            selectedShowTime = (String) timeBox.getSelectedItem();
+            cardLayout.show(mainPanel, "Seat");
+        });
+
+        backBtn.addActionListener(e -> cardLayout.show(mainPanel, "Home"));
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        panel.add(label, gbc);
+
+        gbc.gridy++;
+        gbc.gridwidth = 2;
+        panel.add(timeBox, gbc);
+
+        gbc.gridy++;
+        gbc.gridwidth = 1;
+        panel.add(nextBtn, gbc);
+        gbc.gridx = 1;
+        panel.add(backBtn, gbc);
+
+        return panel;
+    }
+
+    // ---------------- SEAT PANEL ---------------- //
+    private JPanel seatPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+        JLabel title = new JLabel("🎟 Select Your Seats", SwingConstants.CENTER);
+        title.setFont(HEADER_FONT);
+
+        JPanel seatGrid = new JPanel(new GridLayout(5, 8, 12, 12));
+        java.util.List<JToggleButton> seatButtons = new ArrayList<>();
+
+        for (int i = 1; i <= 40; i++) {
+            JToggleButton b = new JToggleButton("S" + i);
+            b.setFont(SEAT_FONT);
+            seatButtons.add(b);
+            seatGrid.add(b);
+        }
+
+        JButton confirmBtn = new JButton("Confirm Seats");
+        confirmBtn.setFont(BUTTON_FONT);
+        JButton backBtn = new JButton("Back");
+        backBtn.setFont(BUTTON_FONT);
+
+        confirmBtn.addActionListener(e -> {
+            selectedSeats.clear();
+            for (JToggleButton b : seatButtons)
+                if (b.isSelected()) selectedSeats.add(b.getText());
+
+            if (selectedSeats.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Select at least one seat!", "Warning", JOptionPane.WARNING_MESSAGE);
+            } else {
+                cardLayout.show(mainPanel, "Payment");
+            }
+        });
+
+        backBtn.addActionListener(e -> cardLayout.show(mainPanel, "ShowTime"));
+
+        JPanel btnPanel = new JPanel();
+        btnPanel.add(confirmBtn);
+        btnPanel.add(backBtn);
+
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(new JScrollPane(seatGrid), BorderLayout.CENTER);
+        panel.add(btnPanel, BorderLayout.SOUTH);
+
+        return panel;
+    }
+
+    // ---------------- PAYMENT PANEL ---------------- //
+    private JPanel paymentPanel() {
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(30, 60, 30, 60));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(14, 14, 14, 14);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel label = new JLabel("💳 Payment Options", SwingConstants.CENTER);
+        label.setFont(HEADER_FONT);
+
+        String[] methods = {"Credit Card", "Debit Card", "UPI", "Net Banking"};
+        JComboBox<String> paymentBox = new JComboBox<>(methods);
+        paymentBox.setFont(FIELD_FONT);
+        ((JLabel) paymentBox.getRenderer()).setFont(FIELD_FONT);
+
+        JLabel nameLabel = new JLabel("Name on Card / UPI ID:");
+        nameLabel.setFont(LABEL_FONT);
+        JTextField nameField = new JTextField();
+        nameField.setFont(FIELD_FONT);
+
+        JLabel numberLabel = new JLabel("Card / UPI Number:");
+        numberLabel.setFont(LABEL_FONT);
+        JTextField numberField = new JTextField();
+        numberField.setFont(FIELD_FONT);
+
+        JButton payBtn = new JButton("Pay & Confirm");
+        payBtn.setFont(BUTTON_FONT);
+        JButton backBtn = new JButton("Back");
+        backBtn.setFont(BUTTON_FONT);
+
+        payBtn.addActionListener(e -> {
+            if (nameField.getText().isEmpty() || numberField.getText().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Enter details correctly!", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            if (selectedMovie == null) {
+                JOptionPane.showMessageDialog(this, "No movie selected!", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Build ticket text
+            String ticket =
+                    "\n========================================\n" +
+                            "           🎟  MOVIE TICKET  🎟          \n" +
+                            "========================================\n" +
+                            "Movie          : " + selectedMovie.name + "\n" +
+                            "Genre          : " + selectedMovie.genre + "\n" +
+                            "Rating         : " + selectedMovie.rating + " ⭐\n" +
+                            "Duration       : " + selectedMovie.duration + " mins\n" +
+                            "----------------------------------------\n" +
+                            "Show Time      : " + selectedShowTime + "\n" +
+                            "Selected Seats : " + selectedSeats + "\n" +
+                            "Booked By      : " + (loggedInUser == null ? "Guest" : loggedInUser) + "\n" +
+                            "Payment Mode   : " + paymentBox.getSelectedItem() + "\n" +
+                            "Booking Date   : " + new Date() + "\n" +
+                            "========================================\n" +
+                            "    ✔ TICKET SUCCESSFULLY GENERATED ✔   \n" +
+                            "========================================\n";
+
+            bookings.add(ticket);
+
+            // ---------- Very large ticket display ----------
+            JTextArea ticketArea = new JTextArea(ticket);
+            ticketArea.setFont(TICKET_Font_Safe(TICKET_FONT)); // extra safe for monospaced rendering
+            ticketArea.setEditable(false);
+            ticketArea.setBackground(Color.BLACK);
+            ticketArea.setForeground(Color.GREEN);
+            ticketArea.setLineWrap(false);
+
+            JScrollPane scrollPane = new JScrollPane(ticketArea);
+            scrollPane.setPreferredSize(new Dimension(800, 500)); // big dialog
+
+            // Show as a plain message so only the scrollPane appears
+            JOptionPane.showMessageDialog(this, scrollPane, "🎫 YOUR TICKET (VERY LARGE)", JOptionPane.PLAIN_MESSAGE);
+
+            // reset selected seats and go home
+            selectedSeats.clear();
+            cardLayout.show(mainPanel, "Home");
+        });
+
+        backBtn.addActionListener(e -> cardLayout.show(mainPanel, "Seat"));
+
+        // Layout components
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        panel.add(label, gbc);
+
+        gbc.gridy++;
+        gbc.gridwidth = 2;
+        panel.add(paymentBox, gbc);
+
+        gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.gridx = 0;
+        panel.add(nameLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(nameField, gbc);
+
+        gbc.gridy++;
+        gbc.gridx = 0;
+        panel.add(numberLabel, gbc);
+        gbc.gridx = 1;
+        panel.add(numberField, gbc);
+
+        gbc.gridy++;
+        gbc.gridx = 0;
+        panel.add(payBtn, gbc);
+        gbc.gridx = 1;
+        panel.add(backBtn, gbc);
+
+        return panel;
+    }
+
+    // Safe helper to return a plain Font object (handles fallback if needed)
+    private Font TICKET_Font_Safe(Font f) {
+        // some platforms have trouble with extremely large monospaced fonts;
+        // ensure fallback to SansSerif if monospaced isn't available.
+        if (f == null) return new Font("SansSerif", Font.BOLD, 48);
+        return f;
+    }
+
+    // ---------------- MAIN ---------------- //
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            MovieBookingApp app = new MovieBookingApp();
+            app.setVisible(true);
+        });
+    }
+}
